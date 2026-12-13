@@ -136,7 +136,7 @@ const legacyHashes = {
     <section class="section theme-char news" aria-labelledby="news-title" data-expires={newDishesUntil}>
       <div class="container">
         <SectionHeading id="news-title" kicker={h.news.kicker} title={h.news.title} intro={h.news.intro} />
-        <ul class="news__list" role="list">
+        <ul class:list={['news__list', newDishes.every((dish) => dish.photo) && 'news__list--cards']} role="list">
           {newDishes.map((dish) => (
             <DishItem dish={dish} locale={locale} />
           ))}
@@ -438,6 +438,20 @@ const legacyHashes = {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
     column-gap: clamp(2rem, 1rem + 4vw, 5rem);
+  }
+
+  /* Nouveautés en photo : 2 puis 3 colonnes de cartes */
+  @media (min-width: 560px) {
+    .news__list--cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .news__list--cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    }
   }
 
   .news__cta {

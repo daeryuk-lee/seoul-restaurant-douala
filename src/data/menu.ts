@@ -8,6 +8,8 @@
  *  • veg : true = végétarien (sans viande, poisson ni fruits de mer) ; 'option' = variante végétarienne possible.
  *    ⚠ À n'indiquer que si la recette réelle le garantit (bouillons, sauces, kimchi…).
  *  • isNew : étiquette « Nouveau » (jusqu'à la date définie dans src/config/site.ts).
+ *  • photo / photoAlt : photo du plat (facultative), affichée en vignette ; les plats avec photo
+ *    sont présentés en cartes (rubrique « Spécialités du jour », nouveautés de l'accueil).
  */
 import type { ImageMetadata } from 'astro';
 import type { Localized } from '../i18n/locales';
@@ -19,6 +21,12 @@ import kimbap from '../assets/images/food/kimbap.jpg';
 import noodles from '../assets/images/food/noodles.jpg';
 import supplements from '../assets/images/food/supplements.jpg';
 import sushi from '../assets/images/food/sushi.jpg';
+import friedChickenSpecial from '../assets/images/specials/fried-chicken.jpg';
+import gambasSpecial from '../assets/images/specials/gambas.jpg';
+import jjamppongSpecial from '../assets/images/specials/jjamppong.jpg';
+import kkodariSpecial from '../assets/images/specials/kkodari-kimbap.jpg';
+import spicyPorkSpecial from '../assets/images/specials/spicy-pork.jpg';
+import tofuSpecial from '../assets/images/specials/tofu.jpg';
 
 export type PriceVariant = { label?: Localized; value: number };
 
@@ -30,9 +38,12 @@ export interface Dish {
   spicy?: 1 | 2 | 3 | 4;
   veg?: true | 'option';
   isNew?: boolean;
+  photo?: ImageMetadata;
+  photoAlt?: Localized;
 }
 
 export type CategoryId =
+  | 'jour'
   | 'barbecue'
   | 'entree'
   | 'specialite'
@@ -46,8 +57,9 @@ export interface Category {
   id: CategoryId;
   title: Localized;
   intro: Localized;
-  image: ImageMetadata;
-  imageAlt: Localized;
+  /** Photo de la rubrique (facultative quand chaque plat a sa photo). */
+  image?: ImageMetadata;
+  imageAlt?: Localized;
   /** Rubrique comportant des plats à base de poisson cru. */
   raw?: boolean;
   dishes: Dish[];
@@ -59,6 +71,98 @@ const pieces = (n: number) => L(`${n} pièces`, `${n} pieces`, `${n}개`, `${n}�
 const extra = L('En supplément', 'Extra portion', '추가', '加点');
 
 const dishes: Record<CategoryId, Dish[]> = {
+  jour: [
+    {
+      name: L('Fried chicken', 'Fried chicken', '순살치킨', '无骨炸鸡'),
+      desc: L('Poulet frit sans os', 'Boneless fried chicken', '뼈 없는 치킨', '去骨炸鸡'),
+      price: 8500,
+      isNew: true,
+      photo: friedChickenSpecial,
+      photoAlt: L(
+        'Morceaux de poulet frit dorés et petit bol de sauce',
+        'Golden pieces of boneless fried chicken with a dipping sauce',
+        '소스를 곁들인 노릇한 순살치킨',
+        '金黄的无骨炸鸡块配蘸酱',
+      ),
+    },
+    {
+      name: L('Barbecue porc pimenté', 'Spicy pork barbecue', '고추장삼겹살구이', '辣椒酱烤五花肉'),
+      desc: L(
+        'Poitrine de porc marinée dans la pâte de piment coréenne, puis grillée',
+        'Pork belly marinated in Korean chilli paste, then grilled',
+        '고추장 양념에 재워 구운 삼겹살',
+        '韩式辣椒酱腌制后烤制的五花肉',
+      ),
+      price: 9500,
+      spicy: 1,
+      isNew: true,
+      photo: spicyPorkSpecial,
+      photoAlt: L(
+        'Poitrine de porc grillée laquée de piment, salade d’oignon vert',
+        'Chilli-glazed grilled pork belly with green onion salad',
+        '파채를 곁들인 고추장 삼겹살 구이',
+        '配葱丝的辣酱烤五花肉',
+      ),
+    },
+    {
+      name: L('Tofu sauté', 'Stir-fried tofu', '튀긴두부볶음', '炸豆腐炒菜'),
+      desc: L('Tofu frit sauté aux légumes', 'Fried tofu stir-fried with vegetables', '튀긴 두부와 야채 볶음', '炸豆腐炒蔬菜'),
+      price: 7500,
+      isNew: true,
+      photo: tofuSpecial,
+      photoAlt: L(
+        'Cubes de tofu frit sautés avec oignon, carotte, poivron et champignons noirs',
+        'Fried tofu cubes stir-fried with onion, carrot, pepper and wood ear mushrooms',
+        '양파, 당근, 피망, 목이버섯과 함께 볶은 튀긴 두부',
+        '炸豆腐块与洋葱、胡萝卜、青椒和木耳同炒',
+      ),
+    },
+    {
+      name: L('Gambas frites', 'Fried king prawns', '감바스튀김', '炸大虾'),
+      desc: L('Gambas panées, 6 pièces', 'Breaded king prawns, 6 pieces', '빵가루를 입힌 감바스 튀김 (6개)', '裹粉炸大虾（6只）'),
+      price: 9500,
+      isNew: true,
+      photo: gambasSpecial,
+      photoAlt: L(
+        'Six gambas panées, salade verte et citron',
+        'Six breaded king prawns with green salad and lemon',
+        '샐러드와 레몬을 곁들인 감바스 튀김 6개',
+        '六只裹粉炸大虾，配沙拉和柠檬',
+      ),
+    },
+    {
+      name: L('Haemul-jjamppong', 'Haemul jjamppong', '냄비해물짬뽕', '海鲜辣汤面'),
+      desc: L(
+        'Soupe de nouilles épicée aux fruits de mer',
+        'Spicy seafood noodle soup',
+        '얼큰한 해물 짬뽕',
+        '辣味海鲜汤面',
+      ),
+      price: 19500,
+      isNew: true,
+      photo: jjamppongSpecial,
+      photoAlt: L(
+        'Marmite de jjamppong : crabe, grosse crevette et calamar dans un bouillon rouge',
+        'Pot of jjamppong with crab, a large prawn and squid in a red broth',
+        '꽃게, 왕새우, 오징어가 들어간 냄비 짬뽕',
+        '锅中的海鲜辣汤面：螃蟹、大虾和鱿鱼',
+      ),
+    },
+    {
+      name: L('Kkodari-kimbap', 'Kkodari kimbap', '크래미 꼬다리 김밥', '迷你蟹棒紫菜包饭'),
+      desc: L('Mini kimbap au surimi, 8 pièces', 'Mini surimi kimbap, 8 pieces', '크래미 미니 김밥 (8개)', '迷你蟹棒紫菜包饭（8件）'),
+      price: 7500,
+      isNew: true,
+      photo: kkodariSpecial,
+      photoAlt: L(
+        'Mini kimbap au surimi garnis de salade, carotte, concombre et omelette, sauce au centre',
+        'Mini surimi kimbap topped with lettuce, carrot, cucumber and omelette, with a dipping sauce',
+        '상추, 당근, 오이, 계란과 크래미를 올린 꼬다리 김밥',
+        '点缀生菜、胡萝卜、黄瓜和蛋皮的迷你蟹棒紫菜包饭',
+      ),
+    },
+  ],
+
   barbecue: [
     {
       name: L('Ouverture de barbecue', 'Barbecue set', '바베큐 세트', '烤肉套餐'),
@@ -136,9 +240,9 @@ const dishes: Record<CategoryId, Dish[]> = {
   ],
 
   specialite: [
-    { name: L('Maki avocat', 'Avocado maki', '아보카도 마끼', '牛油果细卷'), desc: pieces(8), price: 5000, isNew: true },
-    { name: L('Maki saumon', 'Salmon maki', '연어 마끼', '三文鱼细卷'), desc: pieces(8), price: 8000, isNew: true },
-    { name: L('Maki avocat-saumon', 'Avocado and salmon maki', '아보카도연어 마끼', '牛油果三文鱼细卷'), desc: pieces(8), price: 8500, isNew: true },
+    { name: L('Maki avocat', 'Avocado maki', '아보카도 마끼', '牛油果细卷'), desc: pieces(8), price: 5000 },
+    { name: L('Maki saumon', 'Salmon maki', '연어 마끼', '三文鱼细卷'), desc: pieces(8), price: 8000 },
+    { name: L('Maki avocat-saumon', 'Avocado and salmon maki', '아보카도연어 마끼', '牛油果三文鱼细卷'), desc: pieces(8), price: 8500 },
     {
       name: L('SEOUL spécial (grand)', 'SEOUL special (large)', 'SEOUL 스페셜 (대)', 'SEOUL 特选拼盘（大）'),
       desc: L(
@@ -257,7 +361,6 @@ const dishes: Record<CategoryId, Dish[]> = {
       name: L('Poulet sauté au fromage', 'Cheese dakgalbi', '치즈닭갈비', '芝士铁板鸡'),
       price: 11500,
       spicy: 1,
-      isNew: true,
     },
   ],
 
@@ -296,7 +399,6 @@ const dishes: Record<CategoryId, Dish[]> = {
       name: L('Crevettes à la crème', 'Cream prawns', '크림새우', '奶油虾球'),
       desc: L('Crevettes frites, sauce crémeuse', 'Fried prawns in a creamy sauce', '크림소스를 곁들인 새우튀김', '炸虾配奶油酱'),
       price: 9500,
-      isNew: true,
     },
     {
       name: L('Kanpung Wings', 'Kanpung Wings', '깐풍윙', '干烹鸡翅'),
@@ -308,7 +410,6 @@ const dishes: Record<CategoryId, Dish[]> = {
       ),
       price: 7500,
       spicy: 1,
-      isNew: true,
     },
   ],
 
@@ -385,7 +486,6 @@ const dishes: Record<CategoryId, Dish[]> = {
       name: L('Tteokbokki au fromage', 'Cheese tteokbokki', '치즈떡볶이', '芝士炒年糕'),
       price: 11500,
       spicy: 1,
-      isNew: true,
     },
     {
       name: L('Tofu kimchi', 'Tofu with kimchi', '두부김치', '豆腐泡菜'),
@@ -409,7 +509,6 @@ const dishes: Record<CategoryId, Dish[]> = {
       name: L('Galbitang', 'Galbitang', '왕갈비탕', '牛排骨汤'),
       desc: L('Bouillon clair de côtes de bœuf', 'Clear beef short rib soup', '소갈비를 푹 끓인 맑은 탕', '清炖牛排骨汤'),
       price: 11500,
-      isNew: true,
     },
   ],
 
@@ -542,6 +641,16 @@ const dishes: Record<CategoryId, Dish[]> = {
 };
 
 const meta: Omit<Category, 'dishes'>[] = [
+  {
+    id: 'jour',
+    title: { fr: 'Spécialités du jour', en: 'Daily specials', ko: '오늘의 특선', zh: '每日特选' },
+    intro: {
+      fr: 'Les nouvelles spécialités de la maison.',
+      en: 'The new specialities of the house.',
+      ko: '새로 선보이는 특선 요리.',
+      zh: '本店新推出的特色菜。',
+    },
+  },
   {
     id: 'barbecue',
     title: { fr: 'Barbecue coréen', en: 'Korean barbecue', ko: '한국식 바베큐', zh: '韩式烤肉' },
@@ -686,4 +795,4 @@ export const menu: Category[] = meta.map((category) => ({ ...category, dishes: d
 export const newDishes = menu.flatMap((category) => category.dishes.filter((dish) => dish.isNew));
 
 /** « Ouverture de barbecue », mise en avant sur la page d'accueil. */
-export const bbqOpening = menu[0]?.dishes[0];
+export const bbqOpening = menu.find((category) => category.id === 'barbecue')?.dishes[0];

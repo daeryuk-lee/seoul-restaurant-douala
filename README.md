@@ -20,10 +20,11 @@ Site officiel de **Seoul Restaurant Coréen** (Rue Chococho, à côté de LGM, D
 | Quoi                                                                                                          | Fichier                |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | Téléphone, WhatsApp, adresse, réseaux sociaux, **informations légales**, horaires, fermetures exceptionnelles | `src/config/site.ts`   |
-| Plats, prix, descriptions, piment, végétarien, « Nouveau »                                                    | `src/data/menu.ts`     |
+| Plats, prix, descriptions, piment, végétarien, « Nouveau », photo d'un plat (`photo`, `photoAlt`)            | `src/data/menu.ts`     |
+| Fin de l'étiquette « Nouveau » (et de la rubrique « Les nouveautés » de l'accueil)                             | `src/config/site.ts` (`newDishesUntil`) |
 | Textes de l'interface (4 langues)                                                                             | `src/i18n/ui.ts`       |
 | Mentions légales et politique de confidentialité                                                              | `src/content/legal.ts` |
-| Photos (déposer les originaux ici, puis lancer `npm run brand`)                                               | `src/assets/images/_originals/` |
+| Photos (déposer les originaux ici, puis lancer `npm run brand -- dossier/photo.jpg`)                         | `src/assets/images/_originals/` |
 | Film de l'accueil (plans, rubriques, recadrage ; nouvelle vidéo : changer `version` puis `npm run film`)       | `src/data/film.json`   |
 
 Pour régénérer les photos dans la direction artistique du site, voir [docs/prompts-images.md](docs/prompts-images.md). Pour les remplacer par de vraies images (photos et film), voir [docs/tournage.md](docs/tournage.md).
@@ -39,6 +40,7 @@ npm run build      # vérification des types + génération dans dist/
 npm run preview    # prévisualiser le site généré
 npm run brand      # régénérer logo, icônes, image de partage et étalonnage des photos
 npm run brand -- --sans-photos   # logo, icônes et image de partage seulement
+npm run brand -- specials/tofu.jpg   # … et cette seule photo (les autres gardent leur grain)
 npm run film -- chemin/vers/video.mp4   # découper la vidéo de l'accueil en images (nécessite ffmpeg ; changer d'abord « version » dans src/data/film.json)
 python3 scripts/film-upscale.py video.mp4 images/   # facultatif, avant « npm run film -- images/ » : images agrandies par IA (Real-ESRGAN), plus nettes
 ```

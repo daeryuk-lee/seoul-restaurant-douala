@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { newDishesUntil } from '../config/site';
 import type { Dish } from '../data/menu';
 import { localeMeta, type Locale } from '../i18n/locales';
@@ -27,67 +28,80 @@ const price = (value: number) => formatPrice(value, locale);
 const isNewActive = dish.isNew && new Date().toISOString().slice(0, 10) <= newDishesUntil;
 ---
 
-<li class="dish">
-  <div class="dish__head">
-    <Heading class="dish__name">
-      {dish.name[locale]}
-      {secondary && <span class="dish__native" lang={localeMeta[secondaryLocale].htmlLang}>{secondary}</span>}
-    </Heading>
+<li class:list={['dish', dish.photo && 'dish--photo']}>
+  {
+    dish.photo && (
+      <Image
+        src={dish.photo}
+        alt={dish.photoAlt?.[locale] ?? ''}
+        widths={[240, 480, 720]}
+        sizes="(min-width: 1024px) 28vw, (min-width: 560px) 45vw, 6.5rem"
+        class="dish__photo"
+      />
+    )
+  }
+  <div class="dish__body">
+    <div class="dish__head">
+      <Heading class="dish__name">
+        {dish.name[locale]}
+        {secondary && <span class="dish__native" lang={localeMeta[secondaryLocale].htmlLang}>{secondary}</span>}
+      </Heading>
+      {
+        !labelled && (
+          <p class="dish__price">
+            {variants ? variants.map((v) => price(v.value)).join(' / ') : price(dish.price as number)}
+            <span class="visually-hidden"> {t.menu.currency}</span>
+            {dish.perPlate && <span class="dish__unit">/ {t.menu.perPlate}</span>}
+          </p>
+        )
+      }
+    </div>
+
+    {showDesc && <p class="dish__desc">{desc}</p>}
+
     {
-      !labelled && (
-        <p class="dish__price">
-          {variants ? variants.map((v) => price(v.value)).join(' / ') : price(dish.price as number)}
-          <span class="visually-hidden"> {t.menu.currency}</span>
-          {dish.perPlate && <span class="dish__unit">/ {t.menu.perPlate}</span>}
-        </p>
+      labelled && variants && (
+        <dl class="dish__variants">
+          {variants.map((v) => (
+            <div>
+              <dt>{v.label?.[locale]}</dt>
+              <dd>
+                {price(v.value)}
+                <span class="visually-hidden"> {t.menu.currency}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    {
+      (dish.spicy || dish.veg || isNewActive) && (
+        <ul class="dish__tags" role="list">
+          {isNewActive && (
+            <li class="dish__new" data-expires={newDishesUntil}>
+              {t.menu.legend.new}
+            </li>
+          )}
+          {dish.spicy && (
+            <li class="dish__spicy">
+              <span role="img" aria-label={fill(t.menu.spicyLevel, { n: dish.spicy })}>
+                {Array.from({ length: dish.spicy }, () => (
+                  <Icon name="flame" />
+                ))}
+              </span>
+            </li>
+          )}
+          {dish.veg && (
+            <li class="dish__veg">
+              <Icon name="leaf" />
+              {dish.veg === true ? t.menu.legend.veg : t.menu.legend.vegOption}
+            </li>
+          )}
+        </ul>
       )
     }
   </div>
-
-  {showDesc && <p class="dish__desc">{desc}</p>}
-
-  {
-    labelled && variants && (
-      <dl class="dish__variants">
-        {variants.map((v) => (
-          <div>
-            <dt>{v.label?.[locale]}</dt>
-            <dd>
-              {price(v.value)}
-              <span class="visually-hidden"> {t.menu.currency}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    )
-  }
-
-  {
-    (dish.spicy || dish.veg || isNewActive) && (
-      <ul class="dish__tags" role="list">
-        {isNewActive && (
-          <li class="dish__new" data-expires={newDishesUntil}>
-            {t.menu.legend.new}
-          </li>
-        )}
-        {dish.spicy && (
-          <li class="dish__spicy">
-            <span role="img" aria-label={fill(t.menu.spicyLevel, { n: dish.spicy })}>
-              {Array.from({ length: dish.spicy }, () => (
-                <Icon name="flame" />
-              ))}
-            </span>
-          </li>
-        )}
-        {dish.veg && (
-          <li class="dish__veg">
-            <Icon name="leaf" />
-            {dish.veg === true ? t.menu.legend.veg : t.menu.legend.vegOption}
-          </li>
-        )}
-      </ul>
-    )
-  }
 </li>
 
 <style>
@@ -96,6 +110,43 @@ const isNewActive = dish.isNew && new Date().toISOString().slice(0, 10) <= newDi
     gap: 0.45rem;
     padding-block: 1.35rem;
     border-bottom: 1px solid var(--line);
+  }
+
+  /* Sans photo, le contenu reste dans la grille du plat */
+  .dish__body {
+    display: contents;
+  }
+
+  /* Avec photo : vignette à gauche sur téléphone, carte au-dessus du texte ailleurs */
+  .dish--photo {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: 1.1rem;
+    align-items: start;
+  }
+
+  .dish--photo .dish__body {
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+  }
+
+  .dish__photo {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  @media (min-width: 560px) {
+    .dish--photo {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      row-gap: 1.1rem;
+    }
+
+    .dish--photo .dish__photo {
+      aspect-ratio: 4 / 3;
+    }
   }
 
   .dish__head {

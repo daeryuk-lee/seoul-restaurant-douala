@@ -88,4 +88,4 @@ export const booking = {
  * Plats signalés « Nouveau » : l'étiquette et la rubrique d'accueil disparaissent
  * automatiquement après cette date.
  */
-export const newDishesUntil = '2026-10-20';
+export const newDishesUntil = '2027-01-31';

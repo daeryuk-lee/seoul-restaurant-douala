@@ -4,7 +4,8 @@ import heroImage from '../assets/images/food/sushi.jpg';
 import DishItem from '../components/DishItem.astro';
 import Icon from '../components/Icon.astro';
 import PageHero from '../components/PageHero.astro';
-import { menu } from '../data/menu';
+import { newDishesUntil } from '../config/site';
+import { menu, newDishes } from '../data/menu';
 import { pathTo, type Locale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
 
@@ -15,6 +16,8 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const m = t.menu;
+// La légende « Nouveau » n'apparaît que tant qu'un plat porte l'étiquette
+const showNewLegend = newDishes.length > 0 && new Date().toISOString().slice(0, 10) <= newDishesUntil;
 ---
 
 <PageHero image={heroImage} kicker={m.kicker} title={m.title} intro={m.intro} focus="center 40%" />
@@ -38,7 +41,13 @@ const m = t.menu;
     <ul class="menu-notes__legend" role="list">
       <li class="menu-notes__spicy"><Icon name="flame" /> {m.legend.spicy}</li>
       <li class="menu-notes__veg"><Icon name="leaf" /> {m.legend.veg}</li>
-      <li><span class="menu-notes__new">{m.legend.new}</span></li>
+      {
+        showNewLegend && (
+          <li data-expires={newDishesUntil}>
+            <span class="menu-notes__new">{m.legend.new}</span>
+          </li>
+        )
+      }
       <li><strong>{m.currency}</strong> — {m.notes.prices}</li>
     </ul>
     <p>{m.notes.allergens}</p>
@@ -47,15 +56,17 @@ const m = t.menu;
   {
     menu.map((category) => (
       <section id={category.id} class="menu-section" aria-labelledby={`${category.id}-title`} data-menu-section>
-        <div class="container menu-section__grid">
+        <div class:list={['container menu-section__grid', !category.image && 'menu-section__grid--cards']}>
           <header class="menu-section__header">
-            <Image
-              src={category.image}
-              alt={category.imageAlt[locale]}
-              widths={[480, 720, 960]}
-              sizes="(min-width: 1024px) 34vw, 100vw"
-              class="menu-section__img"
-            />
+            {category.image && (
+              <Image
+                src={category.image}
+                alt={category.imageAlt?.[locale] ?? ''}
+                widths={[480, 720, 960]}
+                sizes="(min-width: 1024px) 34vw, 100vw"
+                class="menu-section__img"
+              />
+            )}
             <div>
               <h2 id={`${category.id}-title`}>{category.title[locale]}</h2>
               <p>{category.intro[locale]}</p>
@@ -67,7 +78,7 @@ const m = t.menu;
               )}
             </div>
           </header>
-          <ul class="menu-section__dishes" role="list">
+          <ul class:list={['menu-section__dishes', !category.image && 'menu-section__cards']} role="list">
             {category.dishes.map((dish) => (
               <DishItem dish={dish} locale={locale} />
             ))}
@@ -237,6 +248,35 @@ const m = t.menu;
     gap: 1.75rem;
   }
 
+  /* Rubrique sans photo d'ensemble (Spécialités du jour) : un plat, une photo, en cartes */
+  @media (min-width: 1024px) {
+    .menu-section__grid--cards {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .menu-section__grid--cards .menu-section__header {
+      position: static;
+    }
+  }
+
+  .menu-section__cards {
+    display: grid;
+    column-gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+
+  @media (min-width: 560px) {
+    .menu-section__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .menu-section__cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   .menu-section__img {
     inline-size: 100%;
     aspect-ratio: 4 / 3;
@@ -273,7 +313,7 @@ const m = t.menu;
     color: var(--accent);
   }
 
-  .menu-section__dishes > :global(li:first-child) {
+  .menu-section__dishes:not(.menu-section__cards) > :global(li:first-child) {
     padding-top: 0;
   }
 
